@@ -1,67 +1,11 @@
-# 哔哩哔哩评论过滤器（Bilibili Comment Filter）
+# Bilibili Comment Filter
 
-一个面向哔哩哔哩网页端的 Tampermonkey 用户脚本，用于按用户等级、关键词、用户名称、表情和评论长度过滤主评论及楼中楼回复。
+**[简体中文](README.zh-CN.md) | [English](README.en.md)**
 
-> 当前版本：**v5.2.0**  
-> 运行环境：桌面浏览器 + Tampermonkey  
-> 适用页面：B站视频、动态/专栏相关页面及个人空间页面（以脚本 `@match` 为准）
+A browser userscript for filtering comments on the Bilibili website. Choose a language above to read the full project description.
 
-## 功能
+- **Current version:** `v1.0.0`
+- **Install:** [Bilibili_Comment_Filter.user.js](Bilibili_Comment_Filter.user.js)
+- **Release downloads:** [GitHub Releases](https://github.com/nuyizhilu/bilibili-comment-filter-by-keyword-level/releases)
 
-- **用户等级过滤**：可分别切换 Lv0–Lv6 和带闪电标识的 Lv6。
-- **关键词过滤**：支持开头匹配、包含匹配和结尾匹配；可通过选中评论文字快速添加屏蔽词。
-- **其他过滤条件**：支持屏蔽指定用户名、评论中的 @ 提及、指定表情，以及少于指定汉字数量的评论。
-- **主评论预过滤**：监听 B站评论组件及 Shadow DOM 中的新节点，分批执行过滤，尽量减少不符合条件的评论短暂闪现。
-- **楼中楼按需过滤**：不再预先统计回复数量；用户点击“展开回复”后才开始加载和过滤。
-- **楼中楼分页**：将符合规则的回复按每页 10 条组织；使用串行请求，避免同时发起大量请求。
-- **缓存与重试**：已获取的回复会保存在当前页面会话中；请求失败时提供重试入口。
-- **悬浮过滤面板与热更新**：可在页面上调整规则并重新检查已加载评论。
-
-## 安装
-
-1. 在浏览器中安装 Tampermonkey。
-2. 打开本仓库中的 `Bilibili_Comment_Filter_v5.2.0.user.js`。
-3. 在 GitHub 文件页面点击 **Raw**，Tampermonkey 通常会识别并提示安装；也可以复制文件全部内容，在 Tampermonkey 的“新建脚本”页面粘贴并保存。
-4. 打开或刷新 B站页面，检查左侧悬浮过滤面板。
-
-## 自定义规则
-
-脚本顶部的 `BCF_CONFIG` 用于设置首次安装时的默认过滤规则，包括：
-
-- `banMap`：默认关键词列表。
-- `banUser`：默认屏蔽用户名列表。
-- `banEmoji`：默认屏蔽表情列表。
-- `banAt`：默认屏蔽的 @ 提及规则。
-- `minChineseChars`：评论最少汉字数；`0` 表示关闭。
-- `banExpand`：是否屏蔽扩展内容。
-
-部分设置也可以通过页面悬浮面板调整。面板设置保存在当前浏览器的本地存储中。
-
-## 楼中楼加载说明
-
-- 回复不会在后台自动批量预加载，只有用户主动展开某条主评论的回复时才会开始处理。
-- 每次按顺序请求回复数据，并将符合过滤条件的回复按每页 10 条显示。
-- 若某一楼层的回复全部不符合过滤规则，需要检查到接口末页后才能确认并隐藏展开入口，因此可能需要等待。
-- 回复数据来自 B站页面使用的公开网页接口；接口字段或页面组件变更时，脚本可能需要更新。
-
-## 隐私与权限
-
-- 用户脚本元数据使用 `@grant none`，不申请额外的 Tampermonkey GM 权限。
-- 回复按需加载时会向 `api.bilibili.com` 请求该楼层的回复数据，并使用当前 B站登录会话（`credentials: include`）。
-- 脚本不包含将评论内容上传到第三方服务器的功能。
-- 过滤规则保存在本地浏览器存储中；清除网站数据或更换浏览器后，设置可能需要重新配置。
-
-## 已知限制
-
-- B站网页组件、Shadow DOM 结构和接口可能随时变化，脚本不保证永久兼容。
-- 主评论预过滤依赖页面组件提供可读取的用户等级和正文信息；页面结构异常或信息未能及时加载时，可能无法在所有情况下完全避免闪现。
-- 楼中楼分页接管依赖 B站当前回复组件的内部属性和渲染方法，建议先在少量评论楼层中测试。
-- v5.2.0 已完成 JavaScript 语法检查，但仍需要在实际 B站页面中验证兼容性、分页和性能表现。
-
-## 反馈问题
-
-反馈时建议附上：浏览器版本、B站页面类型、出现问题的操作步骤，以及控制台中 `[B站评论过滤]` 开头的错误信息。请勿公开 Cookie、SESSDATA 或其他登录凭据。
-
----
-
-本项目脚本头部标注的许可证为 **MIT**。如需重新分发或修改，请保留原有许可证声明。
+![Bilibili Comment Filter screenshot](assets/project-screenshot.webp)
