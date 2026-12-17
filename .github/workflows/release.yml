@@ -5,6 +5,7 @@ on:
   push:
     paths:
       - 'Bilibili_Comment_Filter.user.js'
+      - 'assets/project-screenshot.webp'
       - '.github/workflows/release.yml'
     branches:
       - main
