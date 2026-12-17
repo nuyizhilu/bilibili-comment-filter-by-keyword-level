@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         哔哩哔哩评论过滤器 v1.0.0（按需过滤楼中楼与每页 10 条）
 // @namespace    dreamcenter
-// @version      1.0.0
-// @description  v1.0.0：取消回复数量统计；点击展开后按需过滤楼中楼，每页显示 10 条有效回复；所有回复均被过滤时隐藏入口
+// @version      1.0.1
+// @description  v1.0.1：等级变更后刷新页面；关键词与最少汉字数保持热更新；点击展开后按需过滤楼中楼，每页显示 10 条有效回复
 // @license      MIT
 // @homepageURL  https://github.com/nuyizhilu/bilibili-comment-filter-by-keyword-level
 // @supportURL   https://github.com/nuyizhilu/bilibili-comment-filter-by-keyword-level/issues
@@ -363,8 +363,10 @@ const BCF_CONFIG = {
     function saveLevelSettings() {
         try {
             localStorage.setItem(STORAGE_KEY, JSON.stringify({ levels: [...enabledLevels] }));
+            return true;
         } catch (error) {
             console.warn('[B站评论过滤] 保存等级设置失败：', error);
+            return false;
         }
     }
 
@@ -1486,12 +1488,20 @@ const BCF_CONFIG = {
             button.dataset.level = level.key;
             button.setAttribute('aria-pressed', String(enabledLevels.has(level.key)));
             button.addEventListener('click', () => {
-                if (enabledLevels.has(level.key)) enabledLevels.delete(level.key);
+                const wasEnabled = enabledLevels.has(level.key);
+                if (wasEnabled) enabledLevels.delete(level.key);
                 else enabledLevels.add(level.key);
-                button.setAttribute('aria-pressed', String(enabledLevels.has(level.key)));
-                saveLevelSettings();
-                updateStatus('等级规则已保存，正在热更新…');
-                scanAll('manual');
+
+                if (!saveLevelSettings()) {
+                    if (wasEnabled) enabledLevels.add(level.key);
+                    else enabledLevels.delete(level.key);
+                    button.setAttribute('aria-pressed', String(enabledLevels.has(level.key)));
+                    updateStatus('等级设置保存失败，未刷新页面');
+                    return;
+                }
+
+                updateStatus('等级设置已保存，正在刷新页面…');
+                window.location.reload();
             });
             container.appendChild(button);
         }
