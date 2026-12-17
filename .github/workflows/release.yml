@@ -1,0 +1,41 @@
+name: Build and publish v1.0.0
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'Bilibili_Comment_Filter.user.js'
+      - '.github/workflows/release.yml'
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Validate userscript version
+        run: |
+          grep -q '^// @version      1.0.0$' Bilibili_Comment_Filter.user.js
+
+      - name: Package userscript
+        run: |
+          mkdir -p dist
+          cp Bilibili_Comment_Filter.user.js dist/
+          cd dist
+          zip -9 Bilibili_Comment_Filter_v1.0.0.zip Bilibili_Comment_Filter.user.js
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: Bilibili Comment Filter v1.0.0
+          body_path: RELEASE_NOTES.md
+          files: dist/Bilibili_Comment_Filter_v1.0.0.zip
+          draft: false
+          prerelease: false
